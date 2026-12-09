@@ -88,11 +88,11 @@ public partial class SettingsDialog : Window
             AddFileType();
         };
         var updates = settings.Updates ?? new();
-        VersionText.Text = $"You have version {App.AppVersion}. Zuul asks before downloading anything; to check now, type update or use the tray menu.";
-        CheckOnStartup.IsChecked = updates.CheckOnStartup;
-        EveryDays.Value = updates.EveryDays;
-        UpdateEveryDaysRow();
-        CheckOnStartup.IsCheckedChanged += (_, _) => UpdateEveryDaysRow();
+        VersionText.Text = $"You have version {App.AppVersion}. Updates install while the launcher is closed and Zuul restarts itself; to check now, type update or use the tray menu.";
+        AutoUpdate.IsChecked = updates.Automatic;
+        EveryHours.Value = Math.Max(1, updates.EveryHours);
+        UpdateEveryHoursRow();
+        AutoUpdate.IsCheckedChanged += (_, _) => UpdateEveryHoursRow();
         FillThemes();
         Themes.SelectionChanged += (_, _) => ThemePreview?.Invoke(Chosen);
         AddHandler(KeyDownEvent, (_, e) =>
@@ -130,7 +130,7 @@ public partial class SettingsDialog : Window
                 StoreApps = StoreApps.IsChecked == true,
                 // Stored as null while it matches the defaults, so new defaults reach everyone who never changed it.
                 Extensions = _extensions.Order().SequenceEqual(FolderIndex.DefaultExtensions.Order()) ? null : _extensions.ToArray(),
-                Updates = (_settings.Updates ?? new()) with { CheckOnStartup = CheckOnStartup.IsChecked == true, EveryDays = (int)(EveryDays.Value ?? 0) },
+                Updates = (_settings.Updates ?? new()) with { Automatic = AutoUpdate.IsChecked == true, EveryHours = (int)(EveryHours.Value ?? 24) },
                 Everything = ChosenFileSearch,
                 Hidden = _hidden.Count == 0 ? null : [.. _hidden],
                 Editors = ChosenEditors
@@ -187,11 +187,11 @@ public partial class SettingsDialog : Window
         }
     }
 
-    private void UpdateEveryDaysRow()
+    private void UpdateEveryHoursRow()
     {
-        var on = CheckOnStartup.IsChecked == true;
-        EveryDaysRow.IsEnabled = on;
-        EveryDaysRow.Opacity = on ? 1 : 0.4;
+        var on = AutoUpdate.IsChecked == true;
+        EveryHoursRow.IsEnabled = on;
+        EveryHoursRow.Opacity = on ? 1 : 0.4;
     }
 
     // Records the combination instead of typing it. Tab still moves on, so the box can be left by keyboard.

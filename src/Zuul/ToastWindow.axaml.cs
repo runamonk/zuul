@@ -22,8 +22,10 @@ public partial class ToastWindow : Window
     }
 
     // A percent shows the bar. Without hideAfter it stays until the next message or Dismiss.
-    public void ShowMessage(string text, double? percent = null, TimeSpan? hideAfter = null)
+    public void ShowMessage(string text, double? percent = null, TimeSpan? hideAfter = null, string? heading = null)
     {
+        Heading.Text = heading;
+        Heading.IsVisible = heading != null;
         Message.Text = text;
         Progress.IsVisible = percent != null;
         if (percent is { } value) Progress.Value = value;
