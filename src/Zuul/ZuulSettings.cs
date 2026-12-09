@@ -74,5 +74,5 @@ internal sealed record EditorEntry(string Name, string Path);
 // Left out of results. Key is LaunchResult.Key; the title and subtitle are only for the list in settings.
 internal sealed record HiddenResult(string Key, string Title, string Subtitle);
 
-// EveryDays = 0 checks on every startup.
-internal sealed record UpdateSettings(bool CheckOnStartup = true, int EveryDays = 0, DateTime? LastCheckUtc = null);
+// LastVersion is the version that last ran, so the first start after an update can say so.
+internal sealed record UpdateSettings(bool Automatic = true, int EveryHours = 24, DateTime? LastCheckUtc = null, string? LastVersion = null);

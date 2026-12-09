@@ -9,6 +9,7 @@
           Background="{DynamicResource AppSurfaceBrush}" BorderBrush="{DynamicResource AppLineBrush}"
           BoxShadow="0 4 16 0 #44000000">
     <StackPanel Spacing="8">
+      <TextBlock x:Name="Heading" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="False" />
       <TextBlock x:Name="Message" FontSize="13" TextWrapping="Wrap" />
       <ProgressBar x:Name="Progress" Height="3" MinHeight="3" Minimum="0" Maximum="100" IsVisible="False"
                    Foreground="{DynamicResource AppAccentBrush}" Background="{DynamicResource AppLineBrush}" />

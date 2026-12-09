@@ -44,9 +44,10 @@ Type `settings`, or right-click the tray icon. Everything lives in `%LOCALAPPDAT
 
 ## Updates
 
-Release builds check GitHub for a newer version when Zuul starts (Settings › General turns that off or spaces it out),
-and `update` or the tray menu checks now. Zuul asks before downloading, checks the download's SHA-256, and installs it
-when Zuul quits. The replaced files are kept in a `backup` folder next to Zuul.exe. Dev builds never update.
+Release builds check GitHub for a newer version once a day (Settings › General turns that off or changes how often),
+and `update` or the tray menu checks now. Zuul downloads it, checks its SHA-256, waits until the launcher and settings
+are closed, says so in a toast and restarts into the new version. The replaced files are kept in a `backup` folder next
+to Zuul.exe. Dev builds never update.
 
 ## Build
 

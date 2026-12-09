@@ -49,11 +49,11 @@
           <TextBlock Classes="hint" Text="It waits in the tray until you press the hotkey." />
 
           <TextBlock Classes="heading" Text="UPDATES" Margin="0,8,0,0" />
-          <CheckBox x:Name="CheckOnStartup" Content="Check for updates when Zuul starts" />
-          <StackPanel x:Name="EveryDaysRow" Orientation="Horizontal" Spacing="8" Margin="28,0,0,0">
-            <TextBlock Text="Only once every" VerticalAlignment="Center" />
-            <NumericUpDown x:Name="EveryDays" Width="100" Minimum="0" Maximum="365" Increment="1" FormatString="0" AutomationProperties.Name="Days between update checks" />
-            <TextBlock Text="days (0 checks every time)" VerticalAlignment="Center" Opacity="0.65" />
+          <CheckBox x:Name="AutoUpdate" Content="Update Zuul automatically" />
+          <StackPanel x:Name="EveryHoursRow" Orientation="Horizontal" Spacing="8" Margin="28,0,0,0">
+            <TextBlock Text="Check every" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="EveryHours" Width="100" Minimum="1" Maximum="720" Increment="1" FormatString="0" AutomationProperties.Name="Hours between update checks" />
+            <TextBlock Text="hours" VerticalAlignment="Center" Opacity="0.65" />
           </StackPanel>
           <TextBlock x:Name="VersionText" Classes="hint" />
 

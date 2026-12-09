@@ -504,7 +504,12 @@ public sealed class ToastTests
         Assert.True(toast.IsVisible);
         Assert.Equal("Checking for updates…", toast.Message.Text);
         Assert.False(toast.Progress.IsVisible);
+        Assert.False(toast.Heading.IsVisible);
+        toast.ShowMessage("Now on version 1.2.0.", heading: "Updated Zuul");
+        Assert.True(toast.Heading.IsVisible);
+        Assert.Equal("Updated Zuul", toast.Heading.Text);
         toast.ShowMessage("Downloading Zuul 1.2.0… 45%", 45);
+        Assert.False(toast.Heading.IsVisible);
         Assert.True(toast.Progress.IsVisible);
         Assert.Equal(45, toast.Progress.Value);
         // A click puts it away; the next message brings it back.
