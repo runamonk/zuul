@@ -579,8 +579,8 @@ public sealed class ThemeTests
         ZuulSettings? previewed = null;
         dialog.ThemePreview += s => previewed = s;
         dialog.Show();
-        dialog.Themes.SelectedItem = ((IEnumerable<ThemeChoice>)dialog.Themes.ItemsSource!).First(c => c.Name == "Midnight");
-        Assert.Equal("Midnight", previewed?.ColorTheme);
+        dialog.Themes.SelectedItem = ((IEnumerable<ThemeChoice>)dialog.Themes.ItemsSource!).First(c => c.Name == "Nord");
+        Assert.Equal("Nord", previewed?.ColorTheme);
         Assert.True(previewed?.DarkTheme);
         dialog.Close();
         // Closing without Save keeps nothing.

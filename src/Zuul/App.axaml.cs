@@ -36,7 +36,7 @@ public partial class App : Application
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             ZuulSettings.CopyFromDoIt();
             _settings = ZuulSettings.Read();
-            try { _themes.Reload(); }
+            try { _themes.Reload(_settings.ColorTheme); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException) { }
             ApplyTheme(_settings);
             // Only matters while following Windows' light or dark mode.
