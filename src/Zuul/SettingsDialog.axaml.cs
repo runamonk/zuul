@@ -330,7 +330,7 @@ public partial class SettingsDialog : Window
     {
         try
         {
-            _themes.Reload();
+            _themes.Reload((Themes.SelectedItem as ThemeChoice)?.Name, _settings.ColorTheme);
             ThemeError.IsVisible = false;
             FillThemes();
             ThemePreview?.Invoke(Chosen);
