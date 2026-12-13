@@ -106,7 +106,7 @@ public partial class SettingsDialog : Window
     private void FillThemes()
     {
         var current = (Themes.SelectedItem as ThemeChoice)?.Name ?? _settings.ColorTheme;
-        var choices = _themes.Themes.Select(t => new ThemeChoice(t.Name, t.Name, new SolidColorBrush(Color.Parse(t.Swatch ?? t.Accent))))
+        var choices = _themes.Themes.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase).Select(t => new ThemeChoice(t.Name, t.Name, new SolidColorBrush(Color.Parse(t.Swatch ?? t.Accent))))
             .Prepend(new ThemeChoice(null, "Match Windows", Brushes.Transparent)).ToList();
         Themes.ItemsSource = choices;
         Themes.SelectedItem = choices.FirstOrDefault(c => string.Equals(c.Name, current, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
