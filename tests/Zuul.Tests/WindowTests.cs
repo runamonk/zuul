@@ -586,4 +586,31 @@ public sealed class ThemeTests
         // Closing without Save keeps nothing.
         Assert.Null(dialog.Saved);
     }
+
+    // The theme editor opens on a theme, copies it and saves the copy to themes.json.
+    [AvaloniaFact]
+    public void TheThemeEditorSavesACopiedTheme()
+    {
+        var catalog = new ThemeCatalog(Path.Combine(Path.GetTempPath(), "ZuulThemes-" + Guid.NewGuid().ToString("N"), "settings.json"));
+        try
+        {
+            catalog.Reload();
+            var dialog = new ThemeEditorDialog(catalog, "Nord");
+            dialog.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Nord", dialog.FindControl<TextBox>("ThemeName")!.Text);
+            dialog.FindControl<Button>("CopyButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Copy of Nord", dialog.FindControl<TextBox>("ThemeName")!.Text);
+            dialog.FindControl<Button>("SaveButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            for (var i = 0; i < 100 && !catalog.Themes.Any(t => t.Name == "Copy of Nord"); i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                Thread.Sleep(20);
+            }
+            Assert.Contains(ThemeCatalog.Parse(File.ReadAllText(catalog.FilePath)), t => t.Name == "Copy of Nord");
+            Assert.Contains(catalog.Themes, t => t.Name == "Copy of Nord");
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(catalog.FilePath)!, true); }
+    }
 }

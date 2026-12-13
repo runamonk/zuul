@@ -315,6 +315,22 @@ public partial class SettingsDialog : Window
         FileTypeError.IsVisible = false;
     }
 
+    private async void EditThemes_Click(object? sender, RoutedEventArgs e)
+    {
+        var name = (Themes.SelectedItem as ThemeChoice)?.Name ?? _settings.ColorTheme;
+        ThemeEditorDialog dialog;
+        try { dialog = new ThemeEditorDialog(_themes, _themes.Themes.FirstOrDefault(t => t.Name == name)?.Name ?? _themes.Themes[0].Name); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ShowThemeError("Could not open the themes file: " + error.Message);
+            return;
+        }
+        if (!await dialog.ShowDialog<bool>(this)) return;
+        ThemeError.IsVisible = false;
+        FillThemes();
+        ThemePreview?.Invoke(Chosen);
+    }
+
     private void OpenThemes_Click(object? sender, RoutedEventArgs e)
     {
         try

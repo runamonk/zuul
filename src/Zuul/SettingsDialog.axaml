@@ -218,6 +218,7 @@
             </ListBox.ItemTemplate>
           </ListBox>
           <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="Edit themes…" Click="EditThemes_Click" />
             <Button Content="Open themes file" Click="OpenThemes_Click" />
             <Button Content="Reload themes" Click="ReloadThemes_Click" />
           </StackPanel>
