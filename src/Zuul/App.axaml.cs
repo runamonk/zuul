@@ -16,6 +16,8 @@ public partial class App : Application
     private LauncherWindow? _launcher;
     private SettingsDialog? _settingsDialog;
     private GlobalHotKey? _hotKey;
+    private ForegroundWatcher? _foreground;
+    private bool _hotKeyLetGo;
     private TrayIcon? _tray;
     private DateTime _indexed;
     private bool _loadingIndex;
@@ -54,6 +56,7 @@ public partial class App : Application
             // It stays out of sight until the hotkey, the tray icon or a second start asks for it.
             CreateTray();
             RegisterHotKey();
+            _foreground = ForegroundWatcher.Start(IgnoreOrTakeHotKey);
             ReloadIndex();
             WatchFolders();
             InitializeUpdates();
@@ -127,8 +130,26 @@ public partial class App : Application
         }
     }
 
+    // Lets go of the hotkey while an ignored window has the focus, so that window gets it, and takes it back after.
+    private void IgnoreOrTakeHotKey(string title)
+    {
+        // The settings dialog has it off already, and takes it back when it closes.
+        if (_settingsDialog != null) return;
+        var letGo = _settings.IgnoreWindows?.Any(w => !string.IsNullOrWhiteSpace(w) && title.Contains(w.Trim(), StringComparison.OrdinalIgnoreCase)) == true;
+        if (letGo == _hotKeyLetGo) return;
+        _hotKeyLetGo = letGo;
+        if (!letGo)
+        {
+            RegisterHotKey();
+            return;
+        }
+        _hotKey?.Dispose();
+        _hotKey = null;
+    }
+
     private void RegisterHotKey()
     {
+        _hotKeyLetGo = false;
         _hotKey?.Dispose();
         _hotKey = GlobalHotKey.Register(_settings.HotKey, ToggleLauncher, out var error);
         if (_tray != null) _tray.ToolTipText = _hotKey == null ? "Zuul" : $"Zuul ({_settings.HotKey})";
@@ -235,6 +256,7 @@ public partial class App : Application
     private void Quit()
     {
         _hotKey?.Dispose();
+        _foreground?.Dispose();
         _watcher?.Dispose();
         _tray?.Dispose();
         _launcher?.Quit();

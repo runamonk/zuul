@@ -8,10 +8,12 @@ namespace Zuul;
 // StartWithWindows isn't here: the Run key in the registry is the truth, so it can't drift.
 // DefaultFoldersAdded marks lists saved since the Start menu and desktops became folders in the list.
 // It defaults to false because the JSON reader uses this default for files that don't have it, and those are the old ones.
+// While a window whose title contains one of IgnoreWindows has the focus, the hotkey is let go so that window gets it (VMs, remote desktops).
 internal sealed record ZuulSettings(string? ColorTheme = null, bool? DarkTheme = null, string HotKey = "Alt+Space",
     string WebSearchUrl = SearchEngine.DefaultWebSearch, int MaxResults = 8, FolderSource[]? Folders = null,
     string[]? Extensions = null, bool StoreApps = true, bool DefaultFoldersAdded = false, UpdateSettings? Updates = null,
-    bool RememberSearch = false, EverythingSettings? Everything = null, EditorEntry[]? Editors = null, HiddenResult[]? Hidden = null)
+    bool RememberSearch = false, EverythingSettings? Everything = null, EditorEntry[]? Editors = null, HiddenResult[]? Hidden = null,
+    string[]? IgnoreWindows = null)
 {
     // Null finds Notepad++ and VS Code; a list in settings.json replaces them, for any other editor.
     [JsonIgnore] public IReadOnlyList<EditorEntry> EditorList => Editors ?? ResultActions.DefaultEditors();
