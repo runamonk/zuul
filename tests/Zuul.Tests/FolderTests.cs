@@ -253,6 +253,21 @@ public sealed class FolderTests : IDisposable
         Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(dialog).OfType<Avalonia.Controls.Button>().First(b => (b.Content as string) == content);
 
     [AvaloniaFact]
+    public void IgnoredWindowsAreOnePerLineWithBlanksDropped()
+    {
+        var dialog = Dialog(new ZuulSettings(IgnoreWindows: ["VMware"]));
+        Assert.Equal("VMware", dialog.IgnoreWindows.Text);
+        dialog.IgnoreWindows.Text = "VMware\r\n\r\n  Remote Desktop  \n";
+        Click(Button(dialog, "Save"));
+        Assert.Equal(["VMware", "Remote Desktop"], dialog.Saved!.Settings.IgnoreWindows);
+
+        var empty = Dialog(new ZuulSettings(IgnoreWindows: ["VMware"]));
+        empty.IgnoreWindows.Text = " \n ";
+        Click(Button(empty, "Save"));
+        Assert.Null(empty.Saved!.Settings.IgnoreWindows);
+    }
+
+    [AvaloniaFact]
     public async Task RebuildUsesWhatIsListedNotWhatIsSaved()
     {
         var dialog = Dialog(new ZuulSettings(Folders: [new FolderSource(Work)], DefaultFoldersAdded: true));

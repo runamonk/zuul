@@ -58,6 +58,7 @@ public partial class SettingsDialog : Window
         CodePath.Text = editors.FirstOrDefault(e => e.Name == CodeName)?.Path ?? "";
         HotKey.Text = settings.HotKey;
         HotKey.AddHandler(KeyDownEvent, HotKey_KeyDown, RoutingStrategies.Tunnel);
+        IgnoreWindows.Text = string.Join(Environment.NewLine, settings.IgnoreWindows ?? []);
         MaxResults.Value = settings.MaxResults;
         RememberSearch.IsChecked = settings.RememberSearch;
         WebSearch.Text = settings.WebSearchUrl;
@@ -118,9 +119,11 @@ public partial class SettingsDialog : Window
         {
             var name = (Themes.SelectedItem as ThemeChoice)?.Name;
             var dark = name == null ? null : _themes.Themes.FirstOrDefault(t => t.Name == name)?.Dark;
+            var ignore = (IgnoreWindows.Text ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             return _settings with
             {
                 HotKey = HotKey.Text ?? _settings.HotKey,
+                IgnoreWindows = ignore.Length == 0 ? null : ignore,
                 MaxResults = (int)(MaxResults.Value ?? 8),
                 RememberSearch = RememberSearch.IsChecked == true,
                 WebSearchUrl = WebSearch.Text?.Trim() ?? "",

@@ -43,6 +43,10 @@
           <TextBlock Classes="heading" Text="HOTKEY" />
           <TextBox x:Name="HotKey" IsReadOnly="True" Width="200" HorizontalAlignment="Left" AutomationProperties.Name="Hotkey" />
           <TextBlock x:Name="HotKeyHelp" Classes="hint" Text="Click the box and press the keys you want, like Alt+Space or Ctrl+Alt+D." />
+          <TextBlock Text="Ignore these windows" Margin="0,4,0,0" />
+          <TextBox x:Name="IgnoreWindows" AcceptsReturn="True" TextWrapping="NoWrap" Height="72"
+                   PlaceholderText="Remote Desktop&#10;VMware" AutomationProperties.Name="Windows to ignore" />
+          <TextBlock Classes="hint" Text="One per line, part of the window's title. While one of these has the focus, the hotkey goes to that window instead." />
 
           <TextBlock Classes="heading" Text="WINDOWS" Margin="0,8,0,0" />
           <CheckBox x:Name="StartWithWindows" Content="Start Zuul when I sign in" />
