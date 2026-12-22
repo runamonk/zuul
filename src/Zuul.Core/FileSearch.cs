@@ -29,7 +29,7 @@ public static class FileSearch
                 .Where(e => e.Length > 0).Select(e => $" !path:\"{e}\""))
             + (includeFolders ? "" : " file:");
 
-    // Puts the closest names first, like the rest of Zuul.
+    // Puts the closest names first, like the rest of Zuul; among equally close ones, the newest first.
     // Everything's matches always stay in, even where FuzzyMatch disagrees, such as on a path.
     public static IReadOnlyList<LaunchResult> Rank(string term, IEnumerable<EverythingItem> items) =>
         items.Select(item =>
@@ -37,10 +37,12 @@ public static class FileSearch
                 var name = Path.GetFileName(item.Path.TrimEnd('\\'));
                 if (name.Length == 0) name = item.Path;
                 var score = Math.Max(FuzzyMatch.Score(term, name), FuzzyMatch.Score(term, Path.GetFileNameWithoutExtension(name)));
-                return new LaunchResult(ResultKind.Path, name, Path.GetDirectoryName(item.Path) ?? item.Path, item.Path, Math.Max(score, 0),
-                    Detail: Describe(item.Size, item.Modified));
+                return (Result: new LaunchResult(ResultKind.Path, name, Path.GetDirectoryName(item.Path) ?? item.Path, item.Path, Math.Max(score, 0),
+                    Detail: Describe(item.Size, item.Modified)), item.Modified);
             })
-            .OrderByDescending(r => r.Score).ThenBy(r => r.Target.Length).ThenBy(r => r.Target, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(r => r.Result.Score).ThenByDescending(r => r.Modified ?? DateTime.MinValue)
+            .ThenBy(r => r.Result.Target.Length).ThenBy(r => r.Result.Target, StringComparer.OrdinalIgnoreCase)
+            .Select(r => r.Result)
             .ToList();
 
     // "1.2 MB · 04/11/2026 21:54", with the date in the computer's own format. Null when neither is known.

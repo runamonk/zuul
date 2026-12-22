@@ -60,6 +60,20 @@ public sealed class EverythingTests
         Assert.All(ranked, r => Assert.Equal(ResultKind.Path, r.Kind));
     }
 
+    // Same name in many places: the most recently changed one comes first, but a closer name still wins.
+    [Fact]
+    public void NewestComesFirstAmongEquallyCloseNames()
+    {
+        var ranked = FileSearch.Rank("input.ini",
+        [
+            new(@"C:\a\Input.ini", false, 2, new DateTime(2024, 12, 21, 0, 0, 0, DateTimeKind.Utc)),
+            new(@"C:\longer\path\input.ini", false, 2, new DateTime(2026, 12, 8, 0, 0, 0, DateTimeKind.Utc)),
+            new(@"C:\b\Input.ini", false),
+            new(@"C:\c\old-input.ini", false, 2, new DateTime(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc)),
+        ]);
+        Assert.Equal([@"C:\longer\path\input.ini", @"C:\a\Input.ini", @"C:\b\Input.ini", @"C:\c\old-input.ini"], ranked.Select(r => r.Target));
+    }
+
     // Everything sorts by name, so the best match can be far down its list; all of it gets ranked.
     [Fact]
     public void TheBestMatchWinsEvenWhenEverythingListsItLast()
