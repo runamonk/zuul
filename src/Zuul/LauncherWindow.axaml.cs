@@ -46,6 +46,8 @@ public sealed record ResultItem(LaunchResult Result)
     };
 }
 
+public sealed record HelpRow(string Keys, string Text);
+
 public partial class LauncherWindow : Window
 {
     private readonly SearchEngine _engine = new(new UsageStore(null));
@@ -144,7 +146,51 @@ public partial class LauncherWindow : Window
         CancelFileSearch();
         _menu?.Close();
         Notice.IsVisible = false;
+        Help.IsVisible = false;
         Hide();
+    }
+
+    // The prefix comes from settings, so the file rows are built when shown.
+    private void ToggleHelp()
+    {
+        if (Help.IsVisible)
+        {
+            Search();
+            return;
+        }
+        var f = FileOptions.Prefix.Trim() + " ";
+        HelpKeys.ItemsSource = new HelpRow[]
+        {
+            new("↑ ↓  PgUp PgDn", "Move through the results"),
+            new("Enter", "Run the selected result"),
+            new("Ctrl+Shift+Enter", "Run it as administrator"),
+            new("Menu key  Shift+F10", "More for the selected result: open location, copy path, hide… (or right-click)"),
+            new("Esc", "Close"),
+        };
+        HelpSearch.ItemsSource = new HelpRow[]
+        {
+            new("notepad", "Apps, files in your folders, and Zuul's commands: lock, restart, settings…"),
+            new("12*7+sqrt(9)", "A sum; Enter copies the answer"),
+            new("www.example.com", "Open a web address"),
+            new(@"C:\Win  %AppData%\  ~\", "Browse a folder as you type"),
+            new(">ipconfig /all", "Run in Command Prompt"),
+            new("rdp work", "Remote desktops; rdp or remote alone lists them all"),
+        };
+        HelpFiles.ItemsSource = new HelpRow[]
+        {
+            new(f + "report", "Search the whole computer; newest first among equally good names"),
+            new(f + @"\downloads *.pdf", @"A \ matches the whole path; * is a wildcard"),
+            new(f + "report dm:10days", "Changed in the last 10 days; also dm:today, dm:>2025"),
+            new(f + "report dc:2weeks", "Created in the last 2 weeks"),
+            new(f + "size:>1gb", "Bigger than 1 GB"),
+            new(f + "report !draft", "! leaves out; | means or"),
+        };
+        _armed = null;
+        CancelFileSearch();
+        Notice.IsVisible = false;
+        // Cleared, so Enter can't run a result nobody can see.
+        ShowResults([]);
+        Help.IsVisible = true;
     }
 
     public void Toggle()
@@ -193,6 +239,7 @@ public partial class LauncherWindow : Window
     {
         _armed = null;
         Notice.IsVisible = false;
+        Help.IsVisible = false;
         CancelFileSearch();
         if (FileSearch.TryParse(Query.Text ?? "", FileOptions.Prefix, out var term))
         {
@@ -304,6 +351,9 @@ public partial class LauncherWindow : Window
             case Key.F10 when e.KeyModifiers == KeyModifiers.Shift:
                 OpenMenuForSelection();
                 break;
+            case Key.F1 when e.KeyModifiers == KeyModifiers.None: ToggleHelp(); break;
+            // Esc closes the help first, then the launcher.
+            case Key.Escape when Help.IsVisible: Search(); break;
             case Key.Escape: HideLauncher(); break;
             case Key.Enter: _ = Run(e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.KeyModifiers.HasFlag(KeyModifiers.Shift)); break;
             case Key.Down: Move(1); break;

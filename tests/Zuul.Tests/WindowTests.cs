@@ -286,6 +286,30 @@ public sealed class LauncherWindowTests
         await Until(() => Titles(window).Contains("report 01.txt"));
     }
 
+    [AvaloniaFact]
+    public void F1ShowsHelpAndEscOrTypingGoesBack()
+    {
+        var window = Open();
+        window.FileOptions = new EverythingSettings(Prefix: "ff ");
+        Type(window, "note");
+        window.KeyPress(Key.F1, RawInputModifiers.None, PhysicalKey.F1, null);
+        Assert.True(window.Help.IsVisible);
+        Assert.False(window.ResultsPanel.IsVisible);
+        // Nothing hidden behind it for Enter to run.
+        Assert.Null(window.Results.SelectedItem);
+        Assert.StartsWith("ff report", window.HelpFiles.Items.Cast<HelpRow>().First().Keys);
+
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Assert.True(window.IsVisible);
+        Assert.False(window.Help.IsVisible);
+        Assert.Equal("Notepad", ((ResultItem)window.Results.SelectedItem!).Title);
+
+        window.KeyPress(Key.F1, RawInputModifiers.None, PhysicalKey.F1, null);
+        Type(window, "notep");
+        Assert.False(window.Help.IsVisible);
+        Assert.True(window.ResultsPanel.IsVisible);
+    }
+
     // Windows would show the last picture of the old results; cloaked, nobody sees it.
     [AvaloniaFact]
     public void OpensCloakedUntilTheNewPictureIsDrawn()

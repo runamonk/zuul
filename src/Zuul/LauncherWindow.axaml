@@ -19,7 +19,21 @@
       <Setter Property="Padding" Value="10,7" />
       <Setter Property="Margin" Value="0,1" />
     </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="10,10,0,4" />
+    </Style>
   </Window.Styles>
+
+  <Window.Resources>
+    <DataTemplate x:Key="HelpRowTemplate" x:DataType="local:HelpRow">
+      <Grid ColumnDefinitions="230,*" Margin="10,2">
+        <TextBlock Text="{Binding Keys}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12.5" />
+        <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="12.5" Opacity="0.7" TextWrapping="Wrap" />
+      </Grid>
+    </DataTemplate>
+  </Window.Resources>
 
   <!-- The margin leaves room for the shadow inside the transparent window. -->
   <Border Margin="18" Padding="10" CornerRadius="12" BorderThickness="1"
@@ -63,8 +77,19 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
-        <TextBlock Text="↑ ↓ to select · Enter to run · Ctrl+Shift+Enter as administrator · Esc to close"
+        <TextBlock Text="↑ ↓ to select · Enter to run · Ctrl+Shift+Enter as administrator · Esc to close · F1 for help"
                    FontSize="11" Opacity="0.5" Margin="10,0,0,2" />
+      </StackPanel>
+
+      <!-- F1. Typing, F1 again or Esc puts the results back. -->
+      <StackPanel x:Name="Help" IsVisible="False" Margin="0,8,0,4">
+        <Separator Margin="4,0" />
+        <TextBlock Classes="heading" Text="Keys" />
+        <ItemsControl x:Name="HelpKeys" ItemTemplate="{StaticResource HelpRowTemplate}" />
+        <TextBlock Classes="heading" Text="Type" />
+        <ItemsControl x:Name="HelpSearch" ItemTemplate="{StaticResource HelpRowTemplate}" />
+        <TextBlock Classes="heading" Text="Files, through Everything" />
+        <ItemsControl x:Name="HelpFiles" ItemTemplate="{StaticResource HelpRowTemplate}" />
       </StackPanel>
     </StackPanel>
   </Border>
